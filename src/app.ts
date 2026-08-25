@@ -1,6 +1,7 @@
 import config from "@/config";
 import adminController from "@/controllers/admin";
 import connectionsController from "@/controllers/connections";
+import correlationIdMiddleware, { CORRELATION_ID_HEADER } from "@/middlewares/correlationId";
 import mediaController from "@/controllers/media";
 import statusController from "@/controllers/status";
 import { errorToString } from "@/helpers/errorToString";
@@ -10,8 +11,10 @@ import swagger from "@elysiajs/swagger";
 import Elysia from "elysia";
 
 const app = new Elysia()
+  .use(correlationIdMiddleware)
   .onAfterResponse(({ request, response, set }) => {
     logger.info(
+      { correlationId: set.headers[CORRELATION_ID_HEADER] },
       "%s %s [%s] %o",
       request.method,
       request.url,
