@@ -1,10 +1,8 @@
 import { randomUUID } from "node:crypto";
-import logger from "@/lib/logger";
 import type { Elysia } from "elysia";
 
 export interface CorrelationIdContext {
   correlationId: string;
-  correlationLogger: typeof logger;
 }
 
 export const CORRELATION_ID_HEADER = "x-correlation-id";
@@ -18,15 +16,14 @@ function getOrGenerateCorrelationId(headers: Headers): string {
 }
 
 export const correlationIdMiddleware = (app: Elysia) =>
-  app.derive(({ request, set }) => {
-    const correlationId = getOrGenerateCorrelationId(request.headers);
-    set.headers[CORRELATION_ID_HEADER] = correlationId;
-    
-    // Create a child logger with correlation-id baked in
-    const correlationLogger = logger.child({ correlationId });
-    
-    return { correlationId, correlationLogger };
-  });
+  app
+    .derive(({ request }) => {
+      const correlationId = getOrGenerateCorrelationId(request.headers);
+      return { correlationId };
+    })
+    .onAfterHandle(({ correlationId, set }) => {
+      set.headers[CORRELATION_ID_HEADER] = correlationId;
+    });
 
 // biome-ignore lint/style/noDefaultExport: <explanation>
 export default correlationIdMiddleware;

@@ -1,7 +1,7 @@
 import config from "@/config";
 import adminController from "@/controllers/admin";
 import connectionsController from "@/controllers/connections";
-import correlationIdMiddleware from "@/middlewares/correlationId";
+import correlationIdMiddleware, { CORRELATION_ID_HEADER } from "@/middlewares/correlationId";
 import mediaController from "@/controllers/media";
 import statusController from "@/controllers/status";
 import { errorToString } from "@/helpers/errorToString";
@@ -14,7 +14,7 @@ const app = new Elysia()
   .use(correlationIdMiddleware)
   .onAfterResponse(({ request, response, set }) => {
     logger.info(
-      { correlationId: set.headers["x-correlation-id"] ?? "unknown" },
+      { correlationId: set.headers[CORRELATION_ID_HEADER] },
       "%s %s [%s] %o",
       request.method,
       request.url,
