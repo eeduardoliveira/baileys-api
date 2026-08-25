@@ -1,4 +1,3 @@
-import config from "@/config";
 import { errorToString } from "@/helpers/errorToString";
 import logger from "@/lib/logger";
 import redis from "@/lib/redis";
@@ -39,10 +38,6 @@ export const authMiddleware = (app: Elysia) =>
       }
     })
     .onBeforeHandle(({ auth, set }) => {
-      if (config.env === "development") {
-        return;
-      }
-
       if (!auth) {
         set.status = 401;
         return {
@@ -54,8 +49,11 @@ export const authMiddleware = (app: Elysia) =>
 
 export const adminGuard = (app: Elysia) =>
   app.use(authMiddleware).onBeforeHandle(({ auth, set }) => {
-    if (auth?.role !== "admin") {
-      set.status = 404;
-      return "NOT_FOUND";
+    if (!auth || auth.role !== "admin") {
+      set.status = 403;
+      return {
+        error: "Forbidden",
+        message: "Admin role required",
+      };
     }
   });
